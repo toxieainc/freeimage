@@ -71,6 +71,7 @@ Month day, 2023 - 3.19.0
 * [FreeImageRe] fixed possible integer overflows in WuQuantizer, tone mapping operators, BSplineRotate, XTIFF and the EXR plugin
 * [FreeImageRe] fixed memory leaks on realloc failures in MNGHelper
 * [FreeImageRe] fixed use of an out-of-scope color in FreeImage_FillBackground
+* [FreeImageRe] fixed PCX plugin: lost last pixel of odd-width 16-color images, reading uninitialized memory when bytes per line is smaller than the width, and pixel data taken as a 256-color palette in files shorter than 769 bytes
 * fixed OpenEXRCore: no longer requires Windows 8 (CreateFile2), builds with the Windows XP toolsets
 
 July 31st, 2018 - 3.18.0

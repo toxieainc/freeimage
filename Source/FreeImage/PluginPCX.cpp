@@ -449,16 +449,17 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 
 			case 8:
 			{
-				BYTE palette_id;
+				BYTE palette_id = 0;
 
-				io->seek_proc(handle, -769L, SEEK_END);
-				io->read_proc(&palette_id, 1, 1, handle);
+				// a file shorter than 769 bytes has no palette: the seek fails and the position stays behind the header
+				if (io->seek_proc(handle, -769L, SEEK_END) != 0 || io->read_proc(&palette_id, 1, 1, handle) != 1) {
+					palette_id = 0;
+				}
 
 				if (palette_id == 0x0C) {
 					BYTE *cmap = (BYTE*)malloc(768 * sizeof(BYTE));
 
-					if(cmap) {
-						io->read_proc(cmap, 768, 1, handle);
+					if(cmap && io->read_proc(cmap, 768, 1, handle) == 1) {
 
 						pal = FreeImage_GetPalette(dib);
 						BYTE *pColormap = &cmap[0];
@@ -469,10 +470,9 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 							pal[i].rgbBlue  = pColormap[2];
 							pColormap += 3;
 						}
-
-						free(cmap);
 					}
 
+					free(cmap);
 				}
 
 				// wrong palette ID, perhaps a gray scale is needed ?
@@ -564,10 +564,13 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 
 				memset(buffer, 0, width * sizeof(BYTE));
 
+				// bytes_per_line can be smaller than the width, then the missing pixels stay 0
+				const unsigned planeWidth = MIN(width, (unsigned)header.bytes_per_line * 8);
+
 				for(int plane = 0; plane < 4; plane++) {
 					bit = (BYTE)(1 << plane);
 
-					for (unsigned x = 0; x < width; x++) {
+					for (unsigned x = 0; x < planeWidth; x++) {
 						index = (unsigned)((x / 8) + plane * header.bytes_per_line);
 						mask = (BYTE)(0x80 >> (x & 0x07));
 						buffer[x] |= (line[index] & mask) ? bit : 0;
@@ -576,8 +579,10 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 
 				// then write the dib row
 
-				for (unsigned x = 0; x < width / 2; x++) {
-					bits[x] = (buffer[2*x] << 4) | buffer[2*x+1];
+				for (unsigned x = 0; x < (width + 1) / 2; x++) {
+					// the last pixel of a row with odd width is the high nibble of the last byte
+					const BYTE low = (2*x+1 < width) ? buffer[2*x+1] : 0;
+					bits[x] = (BYTE)((buffer[2*x] << 4) | low);
 				}
 
 				// skip trailing garbage at the end of the scanline
@@ -607,17 +612,20 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 				pLine = line;
 				unsigned x;
 
-				for (x = 0; x < width; x++) {
-					bits[x * 3 + FI_RGBA_RED] = pLine[x];						
+				// bytes_per_line can be smaller than the width, then the missing pixels stay 0
+				const unsigned planeWidth = MIN(width, (unsigned)header.bytes_per_line);
+
+				for (x = 0; x < planeWidth; x++) {
+					bits[x * 3 + FI_RGBA_RED] = pLine[x];
 				}
 				pLine += header.bytes_per_line;
 
-				for (x = 0; x < width; x++) {
+				for (x = 0; x < planeWidth; x++) {
 					bits[x * 3 + FI_RGBA_GREEN] = pLine[x];
 				}
 				pLine += header.bytes_per_line;
 
-				for (x = 0; x < width; x++) {
+				for (x = 0; x < planeWidth; x++) {
 					bits[x * 3 + FI_RGBA_BLUE] = pLine[x];
 				}
 				pLine += header.bytes_per_line;
