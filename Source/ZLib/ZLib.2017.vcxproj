@@ -91,6 +91,8 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <Optimization>Disabled</Optimization>
+      <AdditionalIncludeDirectories>$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ForcedIncludeFiles>$(ProjectDir)zbuild_freeimage.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
       <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;_CRT_SECURE_NO_DEPRECATE;_CRT_SECURE_NO_WARNINGS;_SCL_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StringPooling>true</StringPooling>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
@@ -117,6 +119,8 @@
     </Midl>
     <ClCompile>
       <Optimization>Disabled</Optimization>
+      <AdditionalIncludeDirectories>$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ForcedIncludeFiles>$(ProjectDir)zbuild_freeimage.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
       <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;_CRT_SECURE_NO_DEPRECATE;_CRT_SECURE_NO_WARNINGS;_SCL_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StringPooling>true</StringPooling>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
@@ -144,8 +148,8 @@
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <OmitFramePointers>true</OmitFramePointers>
-      <AdditionalIncludeDirectories>
-      </AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ForcedIncludeFiles>$(ProjectDir)zbuild_freeimage.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
       <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;_CRT_SECURE_NO_DEPRECATE;_CRT_SECURE_NO_WARNINGS;_SCL_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StringPooling>true</StringPooling>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
@@ -180,8 +184,8 @@
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <OmitFramePointers>true</OmitFramePointers>
-      <AdditionalIncludeDirectories>
-      </AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ForcedIncludeFiles>$(ProjectDir)zbuild_freeimage.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
       <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;_CRT_SECURE_NO_DEPRECATE;_CRT_SECURE_NO_WARNINGS;_SCL_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StringPooling>true</StringPooling>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
@@ -208,32 +212,139 @@
   <ItemGroup>
     <ClCompile Include="adler32.c" />
     <ClCompile Include="compress.c" />
+    <ClCompile Include="cpu_features.c" />
     <ClCompile Include="crc32.c" />
+    <ClCompile Include="crc32_braid_comb.c" />
     <ClCompile Include="deflate.c" />
-    <ClCompile Include="gzclose.c" />
+    <ClCompile Include="deflate_fast.c" />
+    <ClCompile Include="deflate_huff.c" />
+    <ClCompile Include="deflate_medium.c" />
+    <ClCompile Include="deflate_quick.c" />
+    <ClCompile Include="deflate_rle.c" />
+    <ClCompile Include="deflate_slow.c" />
+    <ClCompile Include="deflate_stored.c" />
+    <ClCompile Include="functable.c" />
     <ClCompile Include="gzlib.c" />
     <ClCompile Include="gzread.c" />
     <ClCompile Include="gzwrite.c" />
     <ClCompile Include="infback.c" />
-    <ClCompile Include="inffast.c" />
     <ClCompile Include="inflate.c" />
     <ClCompile Include="inftrees.c" />
+    <ClCompile Include="insert_string.c" />
+    <ClCompile Include="insert_string_roll.c" />
     <ClCompile Include="trees.c" />
     <ClCompile Include="uncompr.c" />
     <ClCompile Include="zutil.c" />
+    <ClCompile Include="arch\generic\adler32_c.c" />
+    <ClCompile Include="arch\generic\adler32_fold_c.c" />
+    <ClCompile Include="arch\generic\chunkset_c.c" />
+    <ClCompile Include="arch\generic\compare256_c.c" />
+    <ClCompile Include="arch\generic\crc32_braid_c.c" />
+    <ClCompile Include="arch\generic\crc32_chorba_c.c" />
+    <ClCompile Include="arch\generic\crc32_fold_c.c" />
+    <ClCompile Include="arch\generic\slide_hash_c.c" />
+    <ClCompile Include="arch\x86\adler32_avx2.c">
+      <EnableEnhancedInstructionSet>AdvancedVectorExtensions2</EnableEnhancedInstructionSet>
+    </ClCompile>
+    <ClCompile Include="arch\x86\adler32_avx512.c">
+      <EnableEnhancedInstructionSet>NotSet</EnableEnhancedInstructionSet>
+      <AdditionalOptions>/arch:AVX512 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="arch\x86\adler32_avx512_vnni.c">
+      <EnableEnhancedInstructionSet>NotSet</EnableEnhancedInstructionSet>
+      <AdditionalOptions>/arch:AVX512 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="arch\x86\adler32_sse42.c" />
+    <ClCompile Include="arch\x86\adler32_ssse3.c" />
+    <ClCompile Include="arch\x86\chorba_sse2.c" />
+    <ClCompile Include="arch\x86\chorba_sse41.c" />
+    <ClCompile Include="arch\x86\chunkset_avx2.c">
+      <EnableEnhancedInstructionSet>AdvancedVectorExtensions2</EnableEnhancedInstructionSet>
+    </ClCompile>
+    <ClCompile Include="arch\x86\chunkset_avx512.c">
+      <EnableEnhancedInstructionSet>NotSet</EnableEnhancedInstructionSet>
+      <AdditionalOptions>/arch:AVX512 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="arch\x86\chunkset_sse2.c" />
+    <ClCompile Include="arch\x86\chunkset_ssse3.c" />
+    <ClCompile Include="arch\x86\compare256_avx2.c">
+      <EnableEnhancedInstructionSet>AdvancedVectorExtensions2</EnableEnhancedInstructionSet>
+    </ClCompile>
+    <ClCompile Include="arch\x86\compare256_avx512.c">
+      <EnableEnhancedInstructionSet>NotSet</EnableEnhancedInstructionSet>
+      <AdditionalOptions>/arch:AVX512 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="arch\x86\compare256_sse2.c" />
+    <ClCompile Include="arch\x86\crc32_pclmulqdq.c" />
+    <ClCompile Include="arch\x86\crc32_vpclmulqdq.c">
+      <EnableEnhancedInstructionSet>NotSet</EnableEnhancedInstructionSet>
+      <AdditionalOptions>/arch:AVX512 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="arch\x86\slide_hash_avx2.c">
+      <EnableEnhancedInstructionSet>AdvancedVectorExtensions2</EnableEnhancedInstructionSet>
+    </ClCompile>
+    <ClCompile Include="arch\x86\slide_hash_sse2.c" />
+    <ClCompile Include="arch\x86\x86_features.c" />
+    <ClCompile Include="arch\arm\adler32_neon.c" />
+    <ClCompile Include="arch\arm\arm_features.c" />
+    <ClCompile Include="arch\arm\chunkset_neon.c" />
+    <ClCompile Include="arch\arm\compare256_neon.c" />
+    <ClCompile Include="arch\arm\crc32_armv8.c" />
+    <ClCompile Include="arch\arm\slide_hash_neon.c" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="adler32_p.h" />
+    <ClInclude Include="arch_functions.h" />
+    <ClInclude Include="chunkset_tpl.h" />
+    <ClInclude Include="compare256_rle.h" />
+    <ClInclude Include="cpu_features.h" />
     <ClInclude Include="crc32.h" />
+    <ClInclude Include="crc32_braid_comb_p.h" />
+    <ClInclude Include="crc32_braid_p.h" />
+    <ClInclude Include="crc32_braid_tbl.h" />
     <ClInclude Include="deflate.h" />
+    <ClInclude Include="deflate_p.h" />
+    <ClInclude Include="fallback_builtins.h" />
+    <ClInclude Include="functable.h" />
     <ClInclude Include="gzguts.h" />
-    <ClInclude Include="inffast.h" />
-    <ClInclude Include="inffixed.h" />
+    <ClInclude Include="gzread_mangle.h" />
+    <ClInclude Include="inffast_tpl.h" />
+    <ClInclude Include="inffixed_tbl.h" />
     <ClInclude Include="inflate.h" />
+    <ClInclude Include="inflate_p.h" />
     <ClInclude Include="inftrees.h" />
+    <ClInclude Include="insert_string_tpl.h" />
+    <ClInclude Include="match_tpl.h" />
     <ClInclude Include="trees.h" />
+    <ClInclude Include="trees_emit.h" />
+    <ClInclude Include="trees_tbl.h" />
+    <ClInclude Include="zbuild.h" />
+    <ClInclude Include="zbuild_freeimage.h" />
     <ClInclude Include="zconf.h" />
+    <ClInclude Include="zendian.h" />
     <ClInclude Include="zlib.h" />
+    <ClInclude Include="zlib_name_mangling.h" />
+    <ClInclude Include="zmemory.h" />
     <ClInclude Include="zutil.h" />
+    <ClInclude Include="zutil_p.h" />
+    <ClInclude Include="arch\generic\chunk_128bit_perm_idx_lut.h" />
+    <ClInclude Include="arch\generic\chunk_256bit_perm_idx_lut.h" />
+    <ClInclude Include="arch\generic\chunk_permute_table.h" />
+    <ClInclude Include="arch\generic\compare256_p.h" />
+    <ClInclude Include="arch\generic\generic_functions.h" />
+    <ClInclude Include="arch\x86\adler32_avx2_p.h" />
+    <ClInclude Include="arch\x86\adler32_avx512_p.h" />
+    <ClInclude Include="arch\x86\adler32_ssse3_p.h" />
+    <ClInclude Include="arch\x86\crc32_fold_pclmulqdq_tpl.h" />
+    <ClInclude Include="arch\x86\crc32_fold_vpclmulqdq_tpl.h" />
+    <ClInclude Include="arch\x86\crc32_pclmulqdq_tpl.h" />
+    <ClInclude Include="arch\x86\x86_features.h" />
+    <ClInclude Include="arch\x86\x86_functions.h" />
+    <ClInclude Include="arch\x86\x86_intrins.h" />
+    <ClInclude Include="arch\arm\acle_intrins.h" />
+    <ClInclude Include="arch\arm\arm_features.h" />
+    <ClInclude Include="arch\arm\arm_functions.h" />
+    <ClInclude Include="arch\arm\neon_intrins.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

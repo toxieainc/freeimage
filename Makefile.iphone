@@ -22,7 +22,17 @@ PLATFORM_PHONE_DEVELOPER_BIN_DIR = /Developer/Platforms/$(PLATFORM_PHONE).platfo
 SDKROOT_SIM = /Developer/Platforms/$(PLATFORM_SIM).platform/Developer/SDKs/$(PLATFORM_SIM)$(IPHONEOS_DEPLOYMENT_TARGET).sdk
 SDKROOT_PHONE = /Developer/Platforms/$(PLATFORM_PHONE).platform/Developer/SDKs/$(PLATFORM_PHONE)$(IPHONEOS_DEPLOYMENT_TARGET).sdk
 
-EXTRA_CFLAGS_SIM += -arch $(ARCH_SIM) -pipe -mdynamic-no-pic -fvisibility=hidden $(INCLUDE) -isysroot $(SDKROOT_SIM)
+# -mssse3 for the SIMD pixel conversions (see Source/FreeImage/ConversionSIMD.h)
+EXTRA_CFLAGS_SIM += -arch $(ARCH_SIM) -mssse3 -pipe -mdynamic-no-pic -fvisibility=hidden $(INCLUDE) -isysroot $(SDKROOT_SIM)
+# zlib-ng x86 code for SSE4.1 ... AVX-512, selected at runtime (CPU check): the files that need more than the
+# baseline instruction set get their flags (as in zlib-ng's own build, see Source/ZLib/zbuild_freeimage.h)
+Source/ZLib/arch/x86/chorba_sse41.o-i686: CFLAGS_SIM += -msse4.1
+Source/ZLib/arch/x86/adler32_sse42.o-i686: CFLAGS_SIM += -msse4.2
+Source/ZLib/arch/x86/crc32_pclmulqdq.o-i686: CFLAGS_SIM += -msse4.2 -mpclmul
+Source/ZLib/arch/x86/adler32_avx2.o-i686 Source/ZLib/arch/x86/chunkset_avx2.o-i686 Source/ZLib/arch/x86/compare256_avx2.o-i686 Source/ZLib/arch/x86/slide_hash_avx2.o-i686: CFLAGS_SIM += -mavx2 -mbmi2
+Source/ZLib/arch/x86/adler32_avx512.o-i686 Source/ZLib/arch/x86/chunkset_avx512.o-i686 Source/ZLib/arch/x86/compare256_avx512.o-i686: CFLAGS_SIM += -mavx512f -mavx512dq -mavx512bw -mavx512vl -mbmi2
+Source/ZLib/arch/x86/adler32_avx512_vnni.o-i686: CFLAGS_SIM += -mavx512f -mavx512dq -mavx512bw -mavx512vl -mbmi2 -mavx512vnni
+Source/ZLib/arch/x86/crc32_vpclmulqdq.o-i686: CFLAGS_SIM += -mavx512f -mavx512dq -mavx512bw -mavx512vl -mbmi2 -mpclmul -mvpclmulqdq
 EXTRA_LDFLAGS_SIM += -arch $(ARCH_SIM) -isysroot $(SDKROOT_SIM) -Wl,-dead_strip
 EXTRA_CFLAGS_SIM += -D__IPHONE_OS_VERSION_MIN_REQUIRED=20000 -mmacosx-version-min=$(MACOSX_DEPLOYMENT_TARGET)
 EXTRA_LDFLAGS_SIM += -mmacosx-version-min=$(MACOSX_DEPLOYMENT_TARGET)
@@ -62,6 +72,10 @@ MODULES_ARM = $(SRCS:.c=.o-arm)
 MODULES_ARM := $(MODULES_ARM:.cpp=.o-arm)
 MODULES_i686 = $(SRCS:.c=.o-i686)
 MODULES_i686 := $(MODULES_i686:.cpp=.o-i686)
+
+# zlib-ng build configuration (instead of its configure/CMake feature checks), included first in its sources
+$(filter Source/ZLib/%,$(MODULES_ARM)): CFLAGS_PHONE += -include Source/ZLib/zbuild_freeimage.h
+$(filter Source/ZLib/%,$(MODULES_i686)): CFLAGS_SIM += -include Source/ZLib/zbuild_freeimage.h -DFREEIMAGE_ZLIB_X86_FLAGS
 
 default: all
 

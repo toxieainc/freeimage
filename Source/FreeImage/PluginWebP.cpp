@@ -265,52 +265,25 @@ DecodeImage(WebPData *webp_image, int flags) {
 		// use multi-threaded decoding
 		decoder_config.options.use_threads = 1;
 		// set output color space
+#if FREEIMAGE_COLORORDER == FREEIMAGE_COLORORDER_BGR
 		output_buffer->colorspace = bitstream->has_alpha ? MODE_BGRA : MODE_BGR;
+#else
+		output_buffer->colorspace = bitstream->has_alpha ? MODE_RGBA : MODE_RGB;
+#endif
+		// decode straight into the dib: FreeImage bitmaps are stored bottom-up, so let the decoder flip the rows
+		output_buffer->is_external_memory = 1;
+		output_buffer->u.RGBA.rgba = FreeImage_GetBits(dib);
+		output_buffer->u.RGBA.stride = (int)FreeImage_GetPitch(dib);
+		output_buffer->u.RGBA.size = (size_t)FreeImage_GetPitch(dib) * height;
+		decoder_config.options.flip = 1;
 
 		// ---
 
-		// decode the input stream, taking 'config' into account. 
-		
+		// decode the input stream, taking 'config' into account.
+
 		webp_status = WebPDecode(data, data_size, &decoder_config);
 		if(webp_status != VP8_STATUS_OK) {
 			throw FI_MSG_ERROR_PARSING;
-		}
-
-		// fill the dib with the decoded data
-
-		const BYTE *src_bitmap = output_buffer->u.RGBA.rgba;
-		const unsigned src_pitch = (unsigned)output_buffer->u.RGBA.stride;
-
-		switch(bpp) {
-			case 24:
-				for(unsigned y = 0; y < height; y++) {
-					const BYTE * const __restrict src_bits = src_bitmap + y * src_pitch;
-					BYTE * const __restrict dst_bits = (BYTE*)FreeImage_GetScanLine(dib, height-1-y);
-					memcpy(dst_bits, src_bits, width * 3);
-					/*for(unsigned x = 0; x < width; x++) {
-						dst_bits[FI_RGBA_BLUE]	= src_bits[0];	// B
-						dst_bits[FI_RGBA_GREEN]	= src_bits[1];	// G
-						dst_bits[FI_RGBA_RED]	= src_bits[2];	// R
-						src_bits += 3;
-						dst_bits += 3;
-					}*/
-				}
-				break;
-			case 32:
-				for(unsigned y = 0; y < height; y++) {
-					const BYTE * const __restrict src_bits = src_bitmap + y * src_pitch;
-					BYTE * const __restrict dst_bits = (BYTE*)FreeImage_GetScanLine(dib, height-1-y);
-					memcpy(dst_bits, src_bits, width * 4);
-					/*for(unsigned x = 0; x < width; x++) {
-						dst_bits[FI_RGBA_BLUE]	= src_bits[0];	// B
-						dst_bits[FI_RGBA_GREEN]	= src_bits[1];	// G
-						dst_bits[FI_RGBA_RED]	= src_bits[2];	// R
-						dst_bits[FI_RGBA_ALPHA]	= src_bits[3];	// A
-						src_bits += 4;
-						dst_bits += 4;
-					}*/
-				}
-				break;
 		}
 
 		// Free the decoder
@@ -436,7 +409,8 @@ EncodeImage(FIMEMORY *hmem, FIBITMAP *dib, int flags) {
 	WebPPicture picture;	// Input buffer
 	WebPConfig config;		// Coding parameters
 
-	BOOL bIsFlipped = FALSE;
+	// (the error handler frees the picture, also when the image is rejected before WebPPictureInit)
+	memset(&picture, 0, sizeof(picture));
 
 	try {
 		const unsigned width = FreeImage_GetWidth(dib);
@@ -478,15 +452,24 @@ EncodeImage(FIMEMORY *hmem, FIBITMAP *dib, int flags) {
 		if((flags & WEBP_LOSSLESS) == WEBP_LOSSLESS) {
 			// lossless encoding
 			config.lossless = 1;
+			// keep the RGB values of fully transparent pixels, else the encoder may change them for better compression,
+			// which is visible where they get mixed in by filtering (e.g. texture sampling at alpha edges)
+			config.exact = 1;
 			picture.use_argb = 1;
-		} else if((flags & 0x7F) > 0) {
+		} else {
 			// lossy encoding
 			config.lossless = 0;
-			// quality is between 1 (smallest file) and 100 (biggest) - default to 75
-			config.quality = (float)(flags & 0x7F);
-			if(config.quality > 100) {
-				config.quality = 100;
+			if((flags & 0x7F) > 0) {
+				// quality is between 1 (smallest file) and 100 (biggest) - default to 75
+				config.quality = (float)(flags & 0x7F);
+				if(config.quality > 100) {
+					config.quality = 100;
+				}
 			}
+			// sharper (slower) RGB->YUV conversion: less color bleeding at sharp color edges
+			// (libwebp only applies it when it converts the picture itself, i.e. for an ARGB import)
+			config.use_sharp_yuv = 1;
+			picture.use_argb = 1;
 		}
 
 		// validate encoding parameters
@@ -496,34 +479,36 @@ EncodeImage(FIMEMORY *hmem, FIBITMAP *dib, int flags) {
 
 		// --- Perform encoding ---
 		
-		// Invert dib scanlines
-		bIsFlipped = FreeImage_FlipVertical(dib);
+		// convert dib buffer to output stream: FreeImage bitmaps are stored bottom-up, so start with the last scanline
+		// and use a negative stride (the dib itself is not modified)
 
-
-		// convert dib buffer to output stream
-
-		const BYTE *bits = FreeImage_GetBits(dib);
+		const BYTE *bits = FreeImage_GetScanLine(dib, height - 1);
+		int ok = 0;
+		const int stride = -(int)pitch;
 
 #if FREEIMAGE_COLORORDER == FREEIMAGE_COLORORDER_BGR
 		switch(bpp) {
 			case 24:
-				WebPPictureImportBGR(&picture, bits, pitch);
+				ok = WebPPictureImportBGR(&picture, bits, stride);
 				break;
 			case 32:
-				WebPPictureImportBGRA(&picture, bits, pitch);
+				ok = WebPPictureImportBGRA(&picture, bits, stride);
 				break;
 		}
 #else
 		switch(bpp) {
 			case 24:
-				WebPPictureImportRGB(&picture, bits, pitch);
+				ok = WebPPictureImportRGB(&picture, bits, stride);
 				break;
 			case 32:
-				WebPPictureImportRGBA(&picture, bits, pitch);
+				ok = WebPPictureImportRGBA(&picture, bits, stride);
 				break;
 		}
 
 #endif // FREEIMAGE_COLORORDER == FREEIMAGE_COLORORDER_BGR
+		if(!ok) {
+			throw "Failed to import the image";
+		}
 
 		if(!WebPEncode(&config, &picture)) {
 			throw "Failed to encode image";
@@ -531,21 +516,11 @@ EncodeImage(FIMEMORY *hmem, FIBITMAP *dib, int flags) {
 
 		WebPPictureFree(&picture);
 
-		if(bIsFlipped) {
-			// invert dib scanlines
-			FreeImage_FlipVertical(dib);
-		}
-
 		return TRUE;
 
 	} catch (const char* text) {
 
 		WebPPictureFree(&picture);
-
-		if(bIsFlipped) {
-			// invert dib scanlines
-			FreeImage_FlipVertical(dib);
-		}
 
 		if(NULL != text) {
 			FreeImage_OutputMessageProc(s_format_id, text);

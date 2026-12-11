@@ -782,6 +782,7 @@ typedef void (DLL_CALLCONV *FI_InitProc)(Plugin *plugin, int format_id);
 #define FI_RESCALE_DEFAULT			0x00    //! default options; none of the following other options apply
 #define FI_RESCALE_TRUE_COLOR		0x01	//! for non-transparent greyscale images, convert to 24-bit if src bitdepth <= 8 (default is a 8-bit greyscale image). 
 #define FI_RESCALE_OMIT_METADATA	0x02	//! do not copy metadata to the rescaled image
+#define FI_RESCALE_PREMULTIPLY_ALPHA	0x04	//! for RGBA images (32-bit, FIT_RGBA16, FIT_RGBAF, FIT_RGBA16F): filter the colors weighted by their alpha (like premultiplied alpha), so the colors of (nearly) transparent pixels do not bleed into the visible ones; fully transparent areas keep their (averaged) colors. Input and output are not premultiplied.
 
 
 #ifdef __cplusplus

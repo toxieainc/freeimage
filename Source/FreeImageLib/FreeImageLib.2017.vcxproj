@@ -341,8 +341,10 @@ copy ..\FreeImage.h ..\..\Dist\x64
     <ClInclude Include="..\FreeImageIO.h" />
     <ClInclude Include="..\Metadata\FreeImageTag.h" />
     <ClInclude Include="..\Plugin.h" />
+    <ClInclude Include="..\FreeImage\ConversionSIMD.h" />
     <ClInclude Include="..\FreeImage\PSDParser.h" />
     <ClInclude Include="..\Quantizers.h" />
+    <ClInclude Include="..\SSE2NEON\sse2neon.h" />
     <ClInclude Include="..\ToneMapping.h" />
     <ClInclude Include="..\Utilities.h" />
     <ClInclude Include="..\FreeImageToolkit\Resize.h" />

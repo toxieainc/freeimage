@@ -324,6 +324,12 @@
     <ClInclude Include="Source\Metadata\FreeImageTag.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Source\FreeImage\ConversionSIMD.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\SSE2NEON\sse2neon.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Source\FreeImage\J2KHelper.h">
       <Filter>Header Files</Filter>
     </ClInclude>

@@ -41,7 +41,7 @@ project(freeimage VERSION "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}")
 
 if(PLATFORM STREQUAL "win")
    if(ARCH STREQUAL "x86")
-      add_compile_definitions(WIN32)
+      add_compile_definitions($<$<COMPILE_LANGUAGE:C,CXX>:WIN32>)
    endif()
 elseif(PLATFORM STREQUAL "macos")
    if (ARCH STREQUAL "arm64")
@@ -157,53 +157,109 @@ set(FREEIMAGE_SOURCES
    Source/FreeImageToolkit/MultigridPoissonSolver.cpp
    Source/FreeImageToolkit/Rescale.cpp
    Source/FreeImageToolkit/Resize.cpp
-   Source/LibJPEG/jaricom.c
-   Source/LibJPEG/jcapimin.c
-   Source/LibJPEG/jcapistd.c
-   Source/LibJPEG/jcarith.c
-   Source/LibJPEG/jccoefct.c
-   Source/LibJPEG/jccolor.c
-   Source/LibJPEG/jcdctmgr.c
-   Source/LibJPEG/jchuff.c
-   Source/LibJPEG/jcinit.c
-   Source/LibJPEG/jcmainct.c
-   Source/LibJPEG/jcmarker.c
-   Source/LibJPEG/jcmaster.c
-   Source/LibJPEG/jcomapi.c
-   Source/LibJPEG/jcparam.c
-   Source/LibJPEG/jcprepct.c
-   Source/LibJPEG/jcsample.c
-   Source/LibJPEG/jctrans.c
-   Source/LibJPEG/jdapimin.c
-   Source/LibJPEG/jdapistd.c
-   Source/LibJPEG/jdarith.c
-   Source/LibJPEG/jdatadst.c
-   Source/LibJPEG/jdatasrc.c
-   Source/LibJPEG/jdcoefct.c
-   Source/LibJPEG/jdcolor.c
-   Source/LibJPEG/jddctmgr.c
-   Source/LibJPEG/jdhuff.c
-   Source/LibJPEG/jdinput.c
-   Source/LibJPEG/jdmainct.c
-   Source/LibJPEG/jdmarker.c
-   Source/LibJPEG/jdmaster.c
-   Source/LibJPEG/jdmerge.c
-   Source/LibJPEG/jdpostct.c
-   Source/LibJPEG/jdsample.c
-   Source/LibJPEG/jdtrans.c
-   Source/LibJPEG/jerror.c
-   Source/LibJPEG/jfdctflt.c
-   Source/LibJPEG/jfdctfst.c
-   Source/LibJPEG/jfdctint.c
-   Source/LibJPEG/jidctflt.c
-   Source/LibJPEG/jidctfst.c
-   Source/LibJPEG/jidctint.c
-   Source/LibJPEG/jmemmgr.c
-   Source/LibJPEG/jmemnobs.c
-   Source/LibJPEG/jquant1.c
-   Source/LibJPEG/jquant2.c
-   Source/LibJPEG/jutils.c
-   Source/LibJPEG/transupp.c
+   Source/LibJPEG/jsimd_freeimage.c
+   Source/LibJPEG/src/jcapimin.c
+   Source/LibJPEG/src/wrapper/jcapistd-8.c
+   Source/LibJPEG/src/wrapper/jcapistd-12.c
+   Source/LibJPEG/src/wrapper/jcapistd-16.c
+   Source/LibJPEG/src/wrapper/jccoefct-8.c
+   Source/LibJPEG/src/wrapper/jccoefct-12.c
+   Source/LibJPEG/src/wrapper/jccolor-8.c
+   Source/LibJPEG/src/wrapper/jccolor-12.c
+   Source/LibJPEG/src/wrapper/jccolor-16.c
+   Source/LibJPEG/src/wrapper/jcdctmgr-8.c
+   Source/LibJPEG/src/wrapper/jcdctmgr-12.c
+   Source/LibJPEG/src/wrapper/jcdiffct-8.c
+   Source/LibJPEG/src/wrapper/jcdiffct-12.c
+   Source/LibJPEG/src/wrapper/jcdiffct-16.c
+   Source/LibJPEG/src/jchuff.c
+   Source/LibJPEG/src/jcicc.c
+   Source/LibJPEG/src/jcinit.c
+   Source/LibJPEG/src/jclhuff.c
+   Source/LibJPEG/src/wrapper/jclossls-8.c
+   Source/LibJPEG/src/wrapper/jclossls-12.c
+   Source/LibJPEG/src/wrapper/jclossls-16.c
+   Source/LibJPEG/src/wrapper/jcmainct-8.c
+   Source/LibJPEG/src/wrapper/jcmainct-12.c
+   Source/LibJPEG/src/wrapper/jcmainct-16.c
+   Source/LibJPEG/src/jcmarker.c
+   Source/LibJPEG/src/jcmaster.c
+   Source/LibJPEG/src/jcomapi.c
+   Source/LibJPEG/src/jcparam.c
+   Source/LibJPEG/src/jcphuff.c
+   Source/LibJPEG/src/wrapper/jcprepct-8.c
+   Source/LibJPEG/src/wrapper/jcprepct-12.c
+   Source/LibJPEG/src/wrapper/jcprepct-16.c
+   Source/LibJPEG/src/wrapper/jcsample-8.c
+   Source/LibJPEG/src/wrapper/jcsample-12.c
+   Source/LibJPEG/src/wrapper/jcsample-16.c
+   Source/LibJPEG/src/jctrans.c
+   Source/LibJPEG/src/jdapimin.c
+   Source/LibJPEG/src/wrapper/jdapistd-8.c
+   Source/LibJPEG/src/wrapper/jdapistd-12.c
+   Source/LibJPEG/src/wrapper/jdapistd-16.c
+   Source/LibJPEG/src/jdatadst.c
+   Source/LibJPEG/src/jdatasrc.c
+   Source/LibJPEG/src/wrapper/jdcoefct-8.c
+   Source/LibJPEG/src/wrapper/jdcoefct-12.c
+   Source/LibJPEG/src/wrapper/jdcolor-8.c
+   Source/LibJPEG/src/wrapper/jdcolor-12.c
+   Source/LibJPEG/src/wrapper/jdcolor-16.c
+   Source/LibJPEG/src/wrapper/jddctmgr-8.c
+   Source/LibJPEG/src/wrapper/jddctmgr-12.c
+   Source/LibJPEG/src/wrapper/jddiffct-8.c
+   Source/LibJPEG/src/wrapper/jddiffct-12.c
+   Source/LibJPEG/src/wrapper/jddiffct-16.c
+   Source/LibJPEG/src/jdhuff.c
+   Source/LibJPEG/src/jdicc.c
+   Source/LibJPEG/src/jdinput.c
+   Source/LibJPEG/src/jdlhuff.c
+   Source/LibJPEG/src/wrapper/jdlossls-8.c
+   Source/LibJPEG/src/wrapper/jdlossls-12.c
+   Source/LibJPEG/src/wrapper/jdlossls-16.c
+   Source/LibJPEG/src/wrapper/jdmainct-8.c
+   Source/LibJPEG/src/wrapper/jdmainct-12.c
+   Source/LibJPEG/src/wrapper/jdmainct-16.c
+   Source/LibJPEG/src/jdmarker.c
+   Source/LibJPEG/src/jdmaster.c
+   Source/LibJPEG/src/wrapper/jdmerge-8.c
+   Source/LibJPEG/src/wrapper/jdmerge-12.c
+   Source/LibJPEG/src/jdphuff.c
+   Source/LibJPEG/src/wrapper/jdpostct-8.c
+   Source/LibJPEG/src/wrapper/jdpostct-12.c
+   Source/LibJPEG/src/wrapper/jdpostct-16.c
+   Source/LibJPEG/src/wrapper/jdsample-8.c
+   Source/LibJPEG/src/wrapper/jdsample-12.c
+   Source/LibJPEG/src/wrapper/jdsample-16.c
+   Source/LibJPEG/src/jdtrans.c
+   Source/LibJPEG/src/jerror.c
+   Source/LibJPEG/src/jfdctflt.c
+   Source/LibJPEG/src/wrapper/jfdctfst-8.c
+   Source/LibJPEG/src/wrapper/jfdctfst-12.c
+   Source/LibJPEG/src/wrapper/jfdctint-8.c
+   Source/LibJPEG/src/wrapper/jfdctint-12.c
+   Source/LibJPEG/src/wrapper/jidctflt-8.c
+   Source/LibJPEG/src/wrapper/jidctflt-12.c
+   Source/LibJPEG/src/wrapper/jidctfst-8.c
+   Source/LibJPEG/src/wrapper/jidctfst-12.c
+   Source/LibJPEG/src/wrapper/jidctint-8.c
+   Source/LibJPEG/src/wrapper/jidctint-12.c
+   Source/LibJPEG/src/wrapper/jidctred-8.c
+   Source/LibJPEG/src/wrapper/jidctred-12.c
+   Source/LibJPEG/src/jmemmgr.c
+   Source/LibJPEG/src/jmemnobs.c
+   Source/LibJPEG/src/jpeg_nbits.c
+   Source/LibJPEG/src/wrapper/jquant1-8.c
+   Source/LibJPEG/src/wrapper/jquant1-12.c
+   Source/LibJPEG/src/wrapper/jquant2-8.c
+   Source/LibJPEG/src/wrapper/jquant2-12.c
+   Source/LibJPEG/src/wrapper/jutils-8.c
+   Source/LibJPEG/src/wrapper/jutils-12.c
+   Source/LibJPEG/src/wrapper/jutils-16.c
+   Source/LibJPEG/src/jaricom.c
+   Source/LibJPEG/src/jcarith.c
+   Source/LibJPEG/src/jdarith.c
+   Source/LibJPEG/src/transupp.c
    Source/LibPNG/png.c
    Source/LibPNG/pngerror.c
    Source/LibPNG/pngget.c
@@ -260,19 +316,62 @@ set(FREEIMAGE_SOURCES
    Source/LibTIFF4/tif_zip.c
    Source/ZLib/adler32.c
    Source/ZLib/compress.c
+   Source/ZLib/cpu_features.c
    Source/ZLib/crc32.c
+   Source/ZLib/crc32_braid_comb.c
    Source/ZLib/deflate.c
-   Source/ZLib/gzclose.c
+   Source/ZLib/deflate_fast.c
+   Source/ZLib/deflate_huff.c
+   Source/ZLib/deflate_medium.c
+   Source/ZLib/deflate_quick.c
+   Source/ZLib/deflate_rle.c
+   Source/ZLib/deflate_slow.c
+   Source/ZLib/deflate_stored.c
+   Source/ZLib/functable.c
    Source/ZLib/gzlib.c
    Source/ZLib/gzread.c
    Source/ZLib/gzwrite.c
    Source/ZLib/infback.c
-   Source/ZLib/inffast.c
    Source/ZLib/inflate.c
    Source/ZLib/inftrees.c
+   Source/ZLib/insert_string.c
+   Source/ZLib/insert_string_roll.c
    Source/ZLib/trees.c
    Source/ZLib/uncompr.c
    Source/ZLib/zutil.c
+   Source/ZLib/arch/generic/adler32_c.c
+   Source/ZLib/arch/generic/adler32_fold_c.c
+   Source/ZLib/arch/generic/chunkset_c.c
+   Source/ZLib/arch/generic/compare256_c.c
+   Source/ZLib/arch/generic/crc32_braid_c.c
+   Source/ZLib/arch/generic/crc32_chorba_c.c
+   Source/ZLib/arch/generic/crc32_fold_c.c
+   Source/ZLib/arch/generic/slide_hash_c.c
+   Source/ZLib/arch/x86/adler32_avx2.c
+   Source/ZLib/arch/x86/adler32_avx512.c
+   Source/ZLib/arch/x86/adler32_avx512_vnni.c
+   Source/ZLib/arch/x86/adler32_sse42.c
+   Source/ZLib/arch/x86/adler32_ssse3.c
+   Source/ZLib/arch/x86/chorba_sse2.c
+   Source/ZLib/arch/x86/chorba_sse41.c
+   Source/ZLib/arch/x86/chunkset_avx2.c
+   Source/ZLib/arch/x86/chunkset_avx512.c
+   Source/ZLib/arch/x86/chunkset_sse2.c
+   Source/ZLib/arch/x86/chunkset_ssse3.c
+   Source/ZLib/arch/x86/compare256_avx2.c
+   Source/ZLib/arch/x86/compare256_avx512.c
+   Source/ZLib/arch/x86/compare256_sse2.c
+   Source/ZLib/arch/x86/crc32_pclmulqdq.c
+   Source/ZLib/arch/x86/crc32_vpclmulqdq.c
+   Source/ZLib/arch/x86/slide_hash_avx2.c
+   Source/ZLib/arch/x86/slide_hash_sse2.c
+   Source/ZLib/arch/x86/x86_features.c
+   Source/ZLib/arch/arm/adler32_neon.c
+   Source/ZLib/arch/arm/arm_features.c
+   Source/ZLib/arch/arm/chunkset_neon.c
+   Source/ZLib/arch/arm/compare256_neon.c
+   Source/ZLib/arch/arm/crc32_armv8.c
+   Source/ZLib/arch/arm/slide_hash_neon.c
    Source/LibOpenJPEG/bio.c
    Source/LibOpenJPEG/cio.c
    Source/LibOpenJPEG/dwt.c
@@ -679,7 +778,7 @@ set(FREEIMAGE_INCLUDE_DIRS
    Source
    Source/Metadata
    Source/FreeImageToolkit
-   Source/LibJPEG
+   Source/LibJPEG/src
    Source/LibPNG
    Source/ZLib
    Source/LibOpenJPEG
@@ -707,27 +806,297 @@ add_compile_definitions(
    OPJ_STATIC
 )
 
+# (C/C++ only: NASM must not see WIN32 when assembling the x64 code of libjpeg-turbo)
 if(PLATFORM STREQUAL "win")
    add_compile_definitions(
-      WIN32
-      LIBRAW_NODLL
-      FREEIMAGE_EXPORTS
+      $<$<COMPILE_LANGUAGE:C,CXX>:WIN32>
+      $<$<COMPILE_LANGUAGE:C,CXX>:LIBRAW_NODLL>
+      $<$<COMPILE_LANGUAGE:C,CXX>:FREEIMAGE_EXPORTS>
    )
 else()
    add_compile_definitions(
-      __ANSI__
-      PNG_ARM_NEON_OPT=0
+      $<$<COMPILE_LANGUAGE:C,CXX>:__ANSI__>
    )
 endif()
 
 if(PLATFORM STREQUAL "win")
    add_compile_options(
-      -msse4.1
+      $<$<COMPILE_LANGUAGE:C,CXX>:-msse4.1>
    )
 else()
    add_compile_options(
-      -Wno-implicit-function-declaration
-      -ffast-math
+      $<$<COMPILE_LANGUAGE:C>:-Wno-implicit-function-declaration>
+      $<$<COMPILE_LANGUAGE:C,CXX>:-ffast-math>
+   )
+endif()
+
+# libjpeg-turbo SIMD code: x86/x64 assembly (needs NASM 2.13 or later: on the PATH, or set ASM_NASM / CMAKE_ASM_NASM_COMPILER),
+# 64-bit Arm Neon intrinsics. Other CPUs (and x86/x64 without NASM) use the plain C code, which is much slower.
+set(LIBJPEG_SIMD_CPU "")
+if(EMSCRIPTEN)
+   # plain C
+elseif(CMAKE_OSX_ARCHITECTURES)
+   if(CMAKE_OSX_ARCHITECTURES STREQUAL "x86_64")
+      set(LIBJPEG_SIMD_CPU "x86_64")
+   elseif(CMAKE_OSX_ARCHITECTURES STREQUAL "arm64")
+      set(LIBJPEG_SIMD_CPU "arm64")
+   endif()
+elseif(MSVC)
+   if(MSVC_C_ARCHITECTURE_ID STREQUAL "x64")
+      set(LIBJPEG_SIMD_CPU "x86_64")
+   elseif(MSVC_C_ARCHITECTURE_ID STREQUAL "X86")
+      set(LIBJPEG_SIMD_CPU "i386")
+   elseif(MSVC_C_ARCHITECTURE_ID STREQUAL "ARM64")
+      set(LIBJPEG_SIMD_CPU "arm64")
+   endif()
+else()
+   # (from the compiler's predefined macros: CMAKE_SYSTEM_PROCESSOR is the host CPU in cross builds without a toolchain file)
+   include(CheckCSourceCompiles)
+   check_c_source_compiles("#if !defined(__x86_64__) || defined(__ILP32__)\n#error\n#endif\nint main(void) { return 0; }" FREEIMAGE_TARGET_X86_64)
+   check_c_source_compiles("#if !defined(__i386__)\n#error\n#endif\nint main(void) { return 0; }" FREEIMAGE_TARGET_I386)
+   check_c_source_compiles("#if !defined(__aarch64__) || defined(__ILP32__)\n#error\n#endif\nint main(void) { return 0; }" FREEIMAGE_TARGET_ARM64)
+   if(FREEIMAGE_TARGET_X86_64)
+      set(LIBJPEG_SIMD_CPU "x86_64")
+   elseif(FREEIMAGE_TARGET_I386)
+      set(LIBJPEG_SIMD_CPU "i386")
+   elseif(FREEIMAGE_TARGET_ARM64)
+      set(LIBJPEG_SIMD_CPU "arm64")
+   endif()
+endif()
+
+# SSSE3 for the SIMD pixel conversions (see Source/FreeImage/ConversionSIMD.h), on x86 targets only
+# (MSVC checks for SSSE3 at runtime instead, Windows builds with other compilers already get -msse4.1 above)
+if(NOT MSVC AND NOT PLATFORM STREQUAL "win" AND (LIBJPEG_SIMD_CPU STREQUAL "x86_64" OR LIBJPEG_SIMD_CPU STREQUAL "i386"))
+   add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:-mssse3>)
+endif()
+
+set(LIBJPEG_SIMD_SOURCES "")
+if(LIBJPEG_SIMD_CPU STREQUAL "x86_64" OR LIBJPEG_SIMD_CPU STREQUAL "i386")
+   include(CheckLanguage)
+   if(NOT CMAKE_GENERATOR STREQUAL "Xcode") # (the Xcode generator does not support NASM)
+      check_language(ASM_NASM)
+   endif()
+   if(CMAKE_ASM_NASM_COMPILER AND NOT CMAKE_GENERATOR STREQUAL "Xcode")
+      enable_language(ASM_NASM)
+      if(LIBJPEG_SIMD_CPU STREQUAL "x86_64")
+         set(LIBJPEG_SIMD_SOURCES
+      Source/LibJPEG/simd/x86_64/jsimdcpu.asm
+      Source/LibJPEG/simd/x86_64/jfdctflt-sse.asm
+      Source/LibJPEG/simd/x86_64/jccolor-sse2.asm
+      Source/LibJPEG/simd/x86_64/jcgray-sse2.asm
+      Source/LibJPEG/simd/x86_64/jchuff-sse2.asm
+      Source/LibJPEG/simd/x86_64/jcphuff-sse2.asm
+      Source/LibJPEG/simd/x86_64/jcsample-sse2.asm
+      Source/LibJPEG/simd/x86_64/jdcolor-sse2.asm
+      Source/LibJPEG/simd/x86_64/jdmerge-sse2.asm
+      Source/LibJPEG/simd/x86_64/jdsample-sse2.asm
+      Source/LibJPEG/simd/x86_64/jfdctfst-sse2.asm
+      Source/LibJPEG/simd/x86_64/jfdctint-sse2.asm
+      Source/LibJPEG/simd/x86_64/jidctflt-sse2.asm
+      Source/LibJPEG/simd/x86_64/jidctfst-sse2.asm
+      Source/LibJPEG/simd/x86_64/jidctint-sse2.asm
+      Source/LibJPEG/simd/x86_64/jidctred-sse2.asm
+      Source/LibJPEG/simd/x86_64/jquantf-sse2.asm
+      Source/LibJPEG/simd/x86_64/jquanti-sse2.asm
+      Source/LibJPEG/simd/x86_64/jccolor-avx2.asm
+      Source/LibJPEG/simd/x86_64/jcgray-avx2.asm
+      Source/LibJPEG/simd/x86_64/jcsample-avx2.asm
+      Source/LibJPEG/simd/x86_64/jdcolor-avx2.asm
+      Source/LibJPEG/simd/x86_64/jdmerge-avx2.asm
+      Source/LibJPEG/simd/x86_64/jdsample-avx2.asm
+      Source/LibJPEG/simd/x86_64/jfdctint-avx2.asm
+      Source/LibJPEG/simd/x86_64/jidctint-avx2.asm
+      Source/LibJPEG/simd/x86_64/jquanti-avx2.asm
+         )
+         set(LIBJPEG_NASM_FLAGS "-D__x86_64__")
+         if(WIN32 OR CYGWIN)
+            # (-UWIN32: the Visual Studio generators also pass the C/C++ definitions, incl. WIN32, to NASM,
+            #  which would select the 32-bit Windows conventions in simd/nasm/jsimdext.inc)
+            string(APPEND LIBJPEG_NASM_FLAGS " -DWIN64 -UWIN32")
+         endif()
+      else()
+         set(LIBJPEG_SIMD_SOURCES
+      Source/LibJPEG/simd/i386/jsimdcpu.asm
+      Source/LibJPEG/simd/i386/jfdctflt-3dn.asm
+      Source/LibJPEG/simd/i386/jidctflt-3dn.asm
+      Source/LibJPEG/simd/i386/jquantf-3dn.asm
+      Source/LibJPEG/simd/i386/jccolor-mmx.asm
+      Source/LibJPEG/simd/i386/jcgray-mmx.asm
+      Source/LibJPEG/simd/i386/jcsample-mmx.asm
+      Source/LibJPEG/simd/i386/jdcolor-mmx.asm
+      Source/LibJPEG/simd/i386/jdmerge-mmx.asm
+      Source/LibJPEG/simd/i386/jdsample-mmx.asm
+      Source/LibJPEG/simd/i386/jfdctfst-mmx.asm
+      Source/LibJPEG/simd/i386/jfdctint-mmx.asm
+      Source/LibJPEG/simd/i386/jidctfst-mmx.asm
+      Source/LibJPEG/simd/i386/jidctint-mmx.asm
+      Source/LibJPEG/simd/i386/jidctred-mmx.asm
+      Source/LibJPEG/simd/i386/jquanti-mmx.asm
+      Source/LibJPEG/simd/i386/jfdctflt-sse.asm
+      Source/LibJPEG/simd/i386/jidctflt-sse.asm
+      Source/LibJPEG/simd/i386/jquantf-sse.asm
+      Source/LibJPEG/simd/i386/jccolor-sse2.asm
+      Source/LibJPEG/simd/i386/jcgray-sse2.asm
+      Source/LibJPEG/simd/i386/jchuff-sse2.asm
+      Source/LibJPEG/simd/i386/jcphuff-sse2.asm
+      Source/LibJPEG/simd/i386/jcsample-sse2.asm
+      Source/LibJPEG/simd/i386/jdcolor-sse2.asm
+      Source/LibJPEG/simd/i386/jdmerge-sse2.asm
+      Source/LibJPEG/simd/i386/jdsample-sse2.asm
+      Source/LibJPEG/simd/i386/jfdctfst-sse2.asm
+      Source/LibJPEG/simd/i386/jfdctint-sse2.asm
+      Source/LibJPEG/simd/i386/jidctflt-sse2.asm
+      Source/LibJPEG/simd/i386/jidctfst-sse2.asm
+      Source/LibJPEG/simd/i386/jidctint-sse2.asm
+      Source/LibJPEG/simd/i386/jidctred-sse2.asm
+      Source/LibJPEG/simd/i386/jquantf-sse2.asm
+      Source/LibJPEG/simd/i386/jquanti-sse2.asm
+      Source/LibJPEG/simd/i386/jccolor-avx2.asm
+      Source/LibJPEG/simd/i386/jcgray-avx2.asm
+      Source/LibJPEG/simd/i386/jcsample-avx2.asm
+      Source/LibJPEG/simd/i386/jdcolor-avx2.asm
+      Source/LibJPEG/simd/i386/jdmerge-avx2.asm
+      Source/LibJPEG/simd/i386/jdsample-avx2.asm
+      Source/LibJPEG/simd/i386/jfdctint-avx2.asm
+      Source/LibJPEG/simd/i386/jidctint-avx2.asm
+      Source/LibJPEG/simd/i386/jquanti-avx2.asm
+         )
+         set(LIBJPEG_NASM_FLAGS "")
+         if(WIN32 OR CYGWIN)
+            string(APPEND LIBJPEG_NASM_FLAGS " -DWIN32")
+         endif()
+      endif()
+      if(CMAKE_ASM_NASM_OBJECT_FORMAT MATCHES "^macho")
+         string(APPEND LIBJPEG_NASM_FLAGS " -DMACHO")
+      elseif(CMAKE_ASM_NASM_OBJECT_FORMAT MATCHES "^elf")
+         string(APPEND LIBJPEG_NASM_FLAGS " -DELF")
+      endif()
+      if(NOT WIN32 AND NOT CYGWIN)
+         string(APPEND LIBJPEG_NASM_FLAGS " -DPIC")
+      endif()
+      # (NASM before 2.14 needs the trailing slash on include paths)
+      string(APPEND CMAKE_ASM_NASM_FLAGS " ${LIBJPEG_NASM_FLAGS} -I\"${CMAKE_CURRENT_SOURCE_DIR}/Source/LibJPEG/simd/nasm/\" -I\"${CMAKE_CURRENT_SOURCE_DIR}/Source/LibJPEG/simd/${LIBJPEG_SIMD_CPU}/\"")
+      message(STATUS "libjpeg-turbo SIMD: ${LIBJPEG_SIMD_CPU} assembly (NASM: ${CMAKE_ASM_NASM_COMPILER}, format ${CMAKE_ASM_NASM_OBJECT_FORMAT})")
+   else()
+      message(WARNING "libjpeg-turbo SIMD disabled: NASM not found (install NASM, or set ASM_NASM / CMAKE_ASM_NASM_COMPILER). JPEG decoding and encoding will be much slower.")
+   endif()
+elseif(LIBJPEG_SIMD_CPU STREQUAL "arm64")
+   set(LIBJPEG_SIMD_SOURCES
+      Source/LibJPEG/simd/arm/jccolor-neon.c
+      Source/LibJPEG/simd/arm/jcgray-neon.c
+      Source/LibJPEG/simd/arm/aarch64/jchuff-neon.c
+      Source/LibJPEG/simd/arm/jcphuff-neon.c
+      Source/LibJPEG/simd/arm/jcsample-neon.c
+      Source/LibJPEG/simd/arm/jdcolor-neon.c
+      Source/LibJPEG/simd/arm/jdmerge-neon.c
+      Source/LibJPEG/simd/arm/jdsample-neon.c
+      Source/LibJPEG/simd/arm/jfdctfst-neon.c
+      Source/LibJPEG/simd/arm/jfdctint-neon.c
+      Source/LibJPEG/simd/arm/jidctfst-neon.c
+      Source/LibJPEG/simd/arm/jidctint-neon.c
+      Source/LibJPEG/simd/arm/jidctred-neon.c
+      Source/LibJPEG/simd/arm/jquanti-neon.c
+      Source/LibJPEG/simd/arm/aarch64/jsimdcpu.c
+   )
+   # (simd/arm/aarch64/*.c include neon-compat.h from simd/arm)
+   set_property(SOURCE ${LIBJPEG_SIMD_SOURCES} APPEND PROPERTY INCLUDE_DIRECTORIES ${CMAKE_CURRENT_SOURCE_DIR}/Source/LibJPEG/simd/arm)
+   message(STATUS "libjpeg-turbo SIMD: 64-bit Arm Neon")
+else()
+   message(STATUS "libjpeg-turbo SIMD: none for this CPU (plain C)")
+endif()
+
+if(LIBJPEG_SIMD_SOURCES)
+   list(APPEND FREEIMAGE_SOURCES ${LIBJPEG_SIMD_SOURCES})
+   # the libjpeg-turbo C code (and the dispatcher in jsimd_freeimage.c) must only use the SIMD code when it is compiled in
+   add_compile_definitions(FREEIMAGE_LIBJPEG_SIMD)
+endif()
+
+# libwebp SSE4.1 and AVX2 code: libwebp selects it at runtime (CPU check), but only compiles it if the compiler targets
+# these instruction sets. MSVC always does, other compilers need the flags for these files only (as libwebp's own CMake build does).
+if(NOT MSVC AND (LIBJPEG_SIMD_CPU STREQUAL "x86_64" OR LIBJPEG_SIMD_CPU STREQUAL "i386"))
+   set_source_files_properties(
+      Source/LibWebP/src/dsp/alpha_processing_sse41.c
+      Source/LibWebP/src/dsp/dec_sse41.c
+      Source/LibWebP/src/dsp/enc_sse41.c
+      Source/LibWebP/src/dsp/lossless_enc_sse41.c
+      Source/LibWebP/src/dsp/lossless_sse41.c
+      Source/LibWebP/src/dsp/upsampling_sse41.c
+      Source/LibWebP/src/dsp/yuv_sse41.c
+      PROPERTIES COMPILE_OPTIONS "-msse4.1"
+   )
+   set_source_files_properties(
+      Source/LibWebP/src/dsp/lossless_avx2.c
+      Source/LibWebP/src/dsp/lossless_enc_avx2.c
+      PROPERTIES COMPILE_OPTIONS "-mavx2"
+   )
+   # tells the libwebp dispatchers (compiled without these flags) to use that code
+   add_compile_definitions(WEBP_HAVE_SSE41 WEBP_HAVE_AVX2)
+endif()
+
+# zlib-ng: its build configuration (Source/ZLib/zbuild_freeimage.h, instead of zlib-ng's own CMake feature checks) is
+# included first in each zlib-ng source file. Its x86/x64 code (SSE2 ... AVX-512) is selected at runtime (CPU check),
+# the files that need more than the compiler's baseline instruction set get their flags here, as in zlib-ng's own build.
+set(ZLIB_SOURCES ${FREEIMAGE_SOURCES})
+list(FILTER ZLIB_SOURCES INCLUDE REGEX "^Source/ZLib/.*\\.c$")
+if(MSVC)
+   set_property(SOURCE ${ZLIB_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "/FI${CMAKE_CURRENT_SOURCE_DIR}/Source/ZLib/zbuild_freeimage.h")
+else()
+   set_property(SOURCE ${ZLIB_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "-include" "${CMAKE_CURRENT_SOURCE_DIR}/Source/ZLib/zbuild_freeimage.h")
+endif()
+if(LIBJPEG_SIMD_CPU STREQUAL "x86_64" OR LIBJPEG_SIMD_CPU STREQUAL "i386")
+   set(ZLIB_X86_AVX2_SOURCES
+      Source/ZLib/arch/x86/adler32_avx2.c
+      Source/ZLib/arch/x86/chunkset_avx2.c
+      Source/ZLib/arch/x86/compare256_avx2.c
+      Source/ZLib/arch/x86/slide_hash_avx2.c
+   )
+   set(ZLIB_X86_AVX512_SOURCES
+      Source/ZLib/arch/x86/adler32_avx512.c
+      Source/ZLib/arch/x86/chunkset_avx512.c
+      Source/ZLib/arch/x86/compare256_avx512.c
+   )
+   if(MSVC AND NOT CMAKE_C_COMPILER_ID STREQUAL "Clang")
+      set_property(SOURCE ${ZLIB_X86_AVX2_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "/arch:AVX2")
+      set_property(SOURCE ${ZLIB_X86_AVX512_SOURCES}
+         Source/ZLib/arch/x86/adler32_avx512_vnni.c
+         Source/ZLib/arch/x86/crc32_vpclmulqdq.c
+         APPEND PROPERTY COMPILE_OPTIONS "/arch:AVX512"
+      )
+   else()
+      # (tells zbuild_freeimage.h that the per-file flags below are set)
+      set_property(SOURCE ${ZLIB_SOURCES} APPEND PROPERTY COMPILE_DEFINITIONS FREEIMAGE_ZLIB_X86_FLAGS)
+      set(ZLIB_AVX512_FLAGS -mavx512f -mavx512dq -mavx512bw -mavx512vl -mbmi2)
+      set_property(SOURCE
+         Source/ZLib/arch/x86/chorba_sse2.c
+         Source/ZLib/arch/x86/chunkset_sse2.c
+         Source/ZLib/arch/x86/compare256_sse2.c
+         Source/ZLib/arch/x86/slide_hash_sse2.c
+         APPEND PROPERTY COMPILE_OPTIONS "-msse2"
+      )
+      set_property(SOURCE
+         Source/ZLib/arch/x86/adler32_ssse3.c
+         Source/ZLib/arch/x86/chunkset_ssse3.c
+         APPEND PROPERTY COMPILE_OPTIONS "-mssse3"
+      )
+      set_property(SOURCE Source/ZLib/arch/x86/chorba_sse41.c APPEND PROPERTY COMPILE_OPTIONS "-msse4.1")
+      set_property(SOURCE Source/ZLib/arch/x86/adler32_sse42.c APPEND PROPERTY COMPILE_OPTIONS "-msse4.2")
+      set_property(SOURCE Source/ZLib/arch/x86/crc32_pclmulqdq.c APPEND PROPERTY COMPILE_OPTIONS "-msse4.2;-mpclmul")
+      set_property(SOURCE ${ZLIB_X86_AVX2_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "-mavx2;-mbmi2")
+      set_property(SOURCE ${ZLIB_X86_AVX512_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "${ZLIB_AVX512_FLAGS}")
+      set_property(SOURCE Source/ZLib/arch/x86/adler32_avx512_vnni.c APPEND PROPERTY COMPILE_OPTIONS "${ZLIB_AVX512_FLAGS};-mavx512vnni")
+      set_property(SOURCE Source/ZLib/arch/x86/crc32_vpclmulqdq.c APPEND PROPERTY COMPILE_OPTIONS "${ZLIB_AVX512_FLAGS};-mpclmul;-mvpclmulqdq")
+   endif()
+endif()
+
+# MSVC ARM64: sse2neon (NEON for the SIMD pixel conversions and rescaling) needs the conforming preprocessor (VS 2019 16.5+),
+# only set for the files that use it (without it, ConversionSIMD.h falls back to plain C)
+if(MSVC AND MSVC_CXX_ARCHITECTURE_ID MATCHES "^ARM64" AND MSVC_VERSION GREATER_EQUAL 1925)
+   set_source_files_properties(
+      Source/FreeImage/Conversion.cpp
+      Source/FreeImage/Conversion24.cpp
+      Source/FreeImage/Conversion32.cpp
+      Source/FreeImageToolkit/Resize.cpp
+      PROPERTIES COMPILE_OPTIONS "/Zc:preprocessor"
    )
 endif()
 

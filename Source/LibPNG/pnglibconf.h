@@ -17,6 +17,10 @@
 /* options */
 #define PNG_16BIT_SUPPORTED
 #define PNG_ALIGNED_MEMORY_SUPPORTED
+/* FreeImage: the Arm NEON row filter code (arm/*.c) is not bundled, so do not let pngpriv.h enable it */
+#ifndef PNG_ARM_NEON_OPT
+#define PNG_ARM_NEON_OPT 0
+#endif
 /*#undef PNG_ARM_NEON_API_SUPPORTED*/
 /*#undef PNG_ARM_NEON_CHECK_SUPPORTED*/
 #define PNG_BENIGN_ERRORS_SUPPORTED

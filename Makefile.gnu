@@ -16,6 +16,9 @@ LIBRARIES = -lstdc++ -lpthread
 MODULES = $(SRCS:.c=.o)
 MODULES := $(MODULES:.cpp=.o)
 
+# zlib-ng build configuration (instead of its configure/CMake feature checks), included first in its sources
+$(filter Source/ZLib/%,$(MODULES)): CFLAGS += -include Source/ZLib/zbuild_freeimage.h
+
 # C flags
 CFLAGS ?= -std=gnu99 -O3 -fPIC -fexceptions -fvisibility=hidden
 # OpenJPEG
@@ -35,6 +38,22 @@ CXXFLAGS += $(INCLUDE)
 ifeq ($(shell sh -c 'uname -m 2>/dev/null || echo not'),x86_64)
 	CFLAGS += -fPIC
 	CXXFLAGS += -fPIC
+endif
+
+# SSSE3 for the SIMD pixel conversions (see Source/FreeImage/ConversionSIMD.h), on x86 targets only
+ifneq (,$(filter x86_64-% i386-% i486-% i586-% i686-% amd64-%,$(shell $(CC) -dumpmachine 2>/dev/null)))
+	CFLAGS += -mssse3
+	CXXFLAGS += -mssse3
+# zlib-ng x86 code for SSE4.1 ... AVX-512, selected at runtime (CPU check): the files that need more than the
+# baseline instruction set get their flags (as in zlib-ng's own build, see Source/ZLib/zbuild_freeimage.h)
+$(filter Source/ZLib/%,$(MODULES)): CFLAGS += -DFREEIMAGE_ZLIB_X86_FLAGS
+Source/ZLib/arch/x86/chorba_sse41.o: CFLAGS += -msse4.1
+Source/ZLib/arch/x86/adler32_sse42.o: CFLAGS += -msse4.2
+Source/ZLib/arch/x86/crc32_pclmulqdq.o: CFLAGS += -msse4.2 -mpclmul
+Source/ZLib/arch/x86/adler32_avx2.o Source/ZLib/arch/x86/chunkset_avx2.o Source/ZLib/arch/x86/compare256_avx2.o Source/ZLib/arch/x86/slide_hash_avx2.o: CFLAGS += -mavx2 -mbmi2
+Source/ZLib/arch/x86/adler32_avx512.o Source/ZLib/arch/x86/chunkset_avx512.o Source/ZLib/arch/x86/compare256_avx512.o: CFLAGS += -mavx512f -mavx512dq -mavx512bw -mavx512vl -mbmi2
+Source/ZLib/arch/x86/adler32_avx512_vnni.o: CFLAGS += -mavx512f -mavx512dq -mavx512bw -mavx512vl -mbmi2 -mavx512vnni
+Source/ZLib/arch/x86/crc32_vpclmulqdq.o: CFLAGS += -mavx512f -mavx512dq -mavx512bw -mavx512vl -mbmi2 -mpclmul -mvpclmulqdq
 endif
 
 TARGET  = freeimage

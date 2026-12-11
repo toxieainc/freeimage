@@ -25,6 +25,7 @@
 
 #include "FreeImage.h"
 #include "Utilities.h"
+#include "ConversionSIMD.h"
 
 // ----------------------------------------------------------
 //  internal conversions X to 8 bits
@@ -208,7 +209,7 @@ FreeImage_ConvertTo8Bits(FIBITMAP *dib) {
 				const WORD *const src_pixel = (WORD*)src_bits;
 				BYTE *dst_pixel = (BYTE*)dst_bits;
 				for(unsigned cols = 0; cols < width; cols++) {
-					dst_pixel[cols] = (BYTE)(src_pixel[cols] >> 8);
+					dst_pixel[cols] = FISimd_Round16To8(src_pixel[cols]);
 				}
 				src_bits += src_pitch;
 				dst_bits += dst_pitch;

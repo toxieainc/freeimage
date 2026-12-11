@@ -25,11 +25,11 @@ extern "C" {
 #define XMD_H
 #undef FAR
 #include <setjmp.h>
+#include <stdio.h> // FILE, used by jpeglib.h
 
-#include "../LibJPEG/jinclude.h"
-#include "../LibJPEG/jpeglib.h"
-#include "../LibJPEG/jerror.h"
-#include "../LibJPEG/transupp.h"
+#include "../LibJPEG/src/jpeglib.h"
+#include "../LibJPEG/src/jerror.h"
+#include "../LibJPEG/src/transupp.h"
 }
 
 #include "FreeImage.h"

@@ -16,8 +16,25 @@ CPP_I386 = $(shell xcrun -find clang++)
 CPP_X86_64 = $(shell xcrun -find clang++)
 MACOSX_DEPLOY = -mmacosx-version-min=$(MACOSX_DEPLOYMENT_TARGET)
 COMPILERFLAGS = -Os -fexceptions -fvisibility=hidden -DNO_LCMS -D__ANSI__
-COMPILERFLAGS_I386 = -arch i386
-COMPILERFLAGS_X86_64 = -arch x86_64
+# -mssse3 for the SIMD pixel conversions (see Source/FreeImage/ConversionSIMD.h)
+COMPILERFLAGS_I386 = -arch i386 -mssse3
+COMPILERFLAGS_X86_64 = -arch x86_64 -mssse3
+# zlib-ng x86 code for SSE4.1 ... AVX-512, selected at runtime (CPU check): the files that need more than the
+# baseline instruction set get their flags (as in zlib-ng's own build, see Source/ZLib/zbuild_freeimage.h)
+Source/ZLib/arch/x86/chorba_sse41.o-x86_64: CFLAGS_X86_64 += -msse4.1
+Source/ZLib/arch/x86/adler32_sse42.o-x86_64: CFLAGS_X86_64 += -msse4.2
+Source/ZLib/arch/x86/crc32_pclmulqdq.o-x86_64: CFLAGS_X86_64 += -msse4.2 -mpclmul
+Source/ZLib/arch/x86/adler32_avx2.o-x86_64 Source/ZLib/arch/x86/chunkset_avx2.o-x86_64 Source/ZLib/arch/x86/compare256_avx2.o-x86_64 Source/ZLib/arch/x86/slide_hash_avx2.o-x86_64: CFLAGS_X86_64 += -mavx2 -mbmi2
+Source/ZLib/arch/x86/adler32_avx512.o-x86_64 Source/ZLib/arch/x86/chunkset_avx512.o-x86_64 Source/ZLib/arch/x86/compare256_avx512.o-x86_64: CFLAGS_X86_64 += -mavx512f -mavx512dq -mavx512bw -mavx512vl -mbmi2
+Source/ZLib/arch/x86/adler32_avx512_vnni.o-x86_64: CFLAGS_X86_64 += -mavx512f -mavx512dq -mavx512bw -mavx512vl -mbmi2 -mavx512vnni
+Source/ZLib/arch/x86/crc32_vpclmulqdq.o-x86_64: CFLAGS_X86_64 += -mavx512f -mavx512dq -mavx512bw -mavx512vl -mbmi2 -mpclmul -mvpclmulqdq
+Source/ZLib/arch/x86/chorba_sse41.o-i386: CFLAGS_I386 += -msse4.1
+Source/ZLib/arch/x86/adler32_sse42.o-i386: CFLAGS_I386 += -msse4.2
+Source/ZLib/arch/x86/crc32_pclmulqdq.o-i386: CFLAGS_I386 += -msse4.2 -mpclmul
+Source/ZLib/arch/x86/adler32_avx2.o-i386 Source/ZLib/arch/x86/chunkset_avx2.o-i386 Source/ZLib/arch/x86/compare256_avx2.o-i386 Source/ZLib/arch/x86/slide_hash_avx2.o-i386: CFLAGS_I386 += -mavx2 -mbmi2
+Source/ZLib/arch/x86/adler32_avx512.o-i386 Source/ZLib/arch/x86/chunkset_avx512.o-i386 Source/ZLib/arch/x86/compare256_avx512.o-i386: CFLAGS_I386 += -mavx512f -mavx512dq -mavx512bw -mavx512vl -mbmi2
+Source/ZLib/arch/x86/adler32_avx512_vnni.o-i386: CFLAGS_I386 += -mavx512f -mavx512dq -mavx512bw -mavx512vl -mbmi2 -mavx512vnni
+Source/ZLib/arch/x86/crc32_vpclmulqdq.o-i386: CFLAGS_I386 += -mavx512f -mavx512dq -mavx512bw -mavx512vl -mbmi2 -mpclmul -mvpclmulqdq
 COMPILERPPFLAGS = -Wno-ctor-dtor-privacy -D__ANSI__ -std=c++17 -stdlib=libc++ -Wc++11-narrowing
 INCLUDE +=
 INCLUDE_I386 = -isysroot $(MACOSX_SYSROOT)
@@ -42,6 +59,10 @@ MODULES_I386 = $(SRCS:.c=.o-i386)
 MODULES_X86_64 = $(SRCS:.c=.o-x86_64)
 MODULES_I386 := $(MODULES_I386:.cpp=.o-i386)
 MODULES_X86_64 := $(MODULES_X86_64:.cpp=.o-x86_64)
+
+# zlib-ng build configuration (instead of its configure/CMake feature checks), included first in its sources
+$(filter Source/ZLib/%,$(MODULES_I386)): CFLAGS_I386 += -include Source/ZLib/zbuild_freeimage.h -DFREEIMAGE_ZLIB_X86_FLAGS
+$(filter Source/ZLib/%,$(MODULES_X86_64)): CFLAGS_X86_64 += -include Source/ZLib/zbuild_freeimage.h -DFREEIMAGE_ZLIB_X86_FLAGS
 
 PREFIX = /usr/local
 INSTALLDIR = $(PREFIX)/lib

@@ -40,15 +40,17 @@ class CWeightsTable
 */
 typedef struct {
 	/// Normalized weights of neighboring pixels
-	double *Weights;
+	float *Weights;
 	/// Bounds of source pixels window
 	unsigned Left, Right;
 } Contribution;
 
 private:
-	/// Row (or column) of contribution weights 
+	/// Row (or column) of contribution weights
 	Contribution *m_WeightTable;
-	/// Filter window size (of affecting source pixels) 
+	/// Weights of all pixels (m_WindowSize per pixel, in one block)
+	float *m_Weights;
+	/// Filter window size (of affecting source pixels)
 	unsigned m_WindowSize;
 	/// Length of line (no. of rows / cols) 
 	unsigned m_LineLength;
@@ -69,13 +71,26 @@ public:
 	*/
 	~CWeightsTable();
 
+	/// Returns true if the table could be allocated
+	bool isValid() const {
+		return m_WeightTable != NULL;
+	}
+
 	/** Retrieve a filter weight, given source and destination positions
 	@param dst_pos Pixel position in destination line buffer
 	@param src_pos Pixel position in source line buffer
 	@return Returns the filter weight
 	*/
-	double getWeight(unsigned dst_pos, unsigned src_pos) {
+	float getWeight(unsigned dst_pos, unsigned src_pos) {
 		return m_WeightTable[dst_pos].Weights[src_pos];
+	}
+
+	/** Retrieve the filter weights of a destination position
+	@param dst_pos Pixel position in destination line buffer
+	@return Returns the filter weights of the source pixels from the left boundary on
+	*/
+	const float *getWeights(unsigned dst_pos) {
+		return m_WeightTable[dst_pos].Weights;
 	}
 
 	/** Retrieve left boundary of source line buffer
@@ -102,7 +117,8 @@ public:
  This class performs filtered zoom. It scales an image to the desired dimensions with 
  any of the CGenericFilter derived filter class.<br>
  It works with FIT_BITMAP buffers, WORD buffers (FIT_UINT16, FIT_RGB16, FIT_RGBA16) 
- and float buffers (FIT_FLOAT, FIT_RGBF, FIT_RGBAF, FIT_RGBF16, FIT_RGBAF16).<br><br>
+ and float buffers (FIT_FLOAT, FIT_RGBF, FIT_RGBAF, FIT_RGBF16, FIT_RGBAF16).<br>
+ The filtering is done in single precision (float), with SIMD code where available.<br><br>
 
  <b>References</b> : <br>
  [1] Paul Heckbert, C code to zoom raster images up or down, with nice filtering. 
@@ -172,10 +188,13 @@ private:
 	@param src_pal
 	@param dst Destination image
 	@param dst_width Destination image width
+	@param premultiply Premultiply the colors of the RGBA source by alpha (see FI_RESCALE_PREMULTIPLY_ALPHA)
+	@param unpremultiply Divide the colors of the RGBA destination by alpha
+	@return Returns false if out of memory
 	*/
-	void horizontalFilter(FIBITMAP * const src, const unsigned height, const unsigned src_width,
+	bool horizontalFilter(FIBITMAP * const src, const unsigned height, const unsigned src_width,
 			const unsigned src_offset_x, const unsigned src_offset_y, const RGBQUAD * const src_pal,
-			FIBITMAP * const dst, const unsigned dst_width);
+			FIBITMAP * const dst, const unsigned dst_width, bool premultiply, bool unpremultiply);
 
 	/**
 	Performs vertical image filtering
@@ -187,10 +206,13 @@ private:
 	@param src_pal
 	@param dst Destination image
 	@param dst_height Destination image height
+	@param premultiply Premultiply the colors of the RGBA source by alpha (see FI_RESCALE_PREMULTIPLY_ALPHA)
+	@param unpremultiply Divide the colors of the RGBA destination by alpha
+	@return Returns false if out of memory
 	*/
-	void verticalFilter(FIBITMAP * const src, const unsigned width, const unsigned src_height,
+	bool verticalFilter(FIBITMAP * const src, const unsigned width, const unsigned src_height,
 			const unsigned src_offset_x, const unsigned src_offset_y, const RGBQUAD * const src_pal,
-			FIBITMAP * const dst, const unsigned dst_height);
+			FIBITMAP * const dst, const unsigned dst_height, bool premultiply, bool unpremultiply);
 };
 
 #endif //   _RESIZE_H_

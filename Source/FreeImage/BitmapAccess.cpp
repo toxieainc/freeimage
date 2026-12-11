@@ -188,7 +188,9 @@ void* FreeImage_Aligned_Malloc(size_t amount, size_t alignment) {
 }
 
 void FreeImage_Aligned_Free(void* mem) {
-	free((void*)*((long*)mem - 1));
+	if (mem) {
+		free((void*)*((long*)mem - 1));
+	}
 }
 
 #endif // _WIN32 || _WIN64

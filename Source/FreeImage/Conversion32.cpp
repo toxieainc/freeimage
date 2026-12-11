@@ -24,6 +24,7 @@
 
 #include "FreeImage.h"
 #include "Utilities.h"
+#include "ConversionSIMD.h"
 
 // ----------------------------------------------------------
 //  internal conversions X to 32 bits
@@ -80,53 +81,25 @@ FreeImage_ConvertLine8To32(BYTE *target, BYTE *source, int width_in_pixels, RGBQ
 
 void DLL_CALLCONV
 FreeImage_ConvertLine16To32_555(BYTE *target, BYTE *source, int width_in_pixels) {
-	WORD *bits = (WORD *)source;
-
-	for (int cols = 0; cols < width_in_pixels; cols++) {
-		target[FI_RGBA_RED]   = (BYTE)((((bits[cols] & FI16_555_RED_MASK) >> FI16_555_RED_SHIFT) * 0xFF) / 0x1F);
-		target[FI_RGBA_GREEN] = (BYTE)((((bits[cols] & FI16_555_GREEN_MASK) >> FI16_555_GREEN_SHIFT) * 0xFF) / 0x1F);
-		target[FI_RGBA_BLUE]  = (BYTE)((((bits[cols] & FI16_555_BLUE_MASK) >> FI16_555_BLUE_SHIFT) * 0xFF) / 0x1F);
-		target[FI_RGBA_ALPHA] = 0xFF;
-		target += 4;
+	// 5/6-bit channels are expanded to 8 bits with rounding (see ConversionSIMD.h)
+	if (width_in_pixels > 0) {
+		FISimd_Convert16To32<false>(target, (const WORD *)source, (size_t)width_in_pixels);
 	}
 }
 
 void DLL_CALLCONV
 FreeImage_ConvertLine16To32_565(BYTE *target, BYTE *source, int width_in_pixels) {
-	WORD *bits = (WORD *)source;
+	// 5/6-bit channels are expanded to 8 bits with rounding (see ConversionSIMD.h)
+	if (width_in_pixels > 0) {
+		FISimd_Convert16To32<true>(target, (const WORD *)source, (size_t)width_in_pixels);
+	}
+}
 
-	for (int cols = 0; cols < width_in_pixels; cols++) {
-		target[FI_RGBA_RED]   = (BYTE)((((bits[cols] & FI16_565_RED_MASK) >> FI16_565_RED_SHIFT) * 0xFF) / 0x1F);
-		target[FI_RGBA_GREEN] = (BYTE)((((bits[cols] & FI16_565_GREEN_MASK) >> FI16_565_GREEN_SHIFT) * 0xFF) / 0x3F);
-		target[FI_RGBA_BLUE]  = (BYTE)((((bits[cols] & FI16_565_BLUE_MASK) >> FI16_565_BLUE_SHIFT) * 0xFF) / 0x1F);
-		target[FI_RGBA_ALPHA] = 0xFF;
-		target += 4;
-	}
-}
-/*
 void DLL_CALLCONV
 FreeImage_ConvertLine24To32(BYTE *target, BYTE *source, int width_in_pixels) {
-	for (int cols = 0; cols < width_in_pixels; cols++) {
-		*(DWORD *)target = (*(DWORD *) source & FI_RGBA_RGB_MASK) | FI_RGBA_ALPHA_MASK;
-		target += 4;
-		source += 3;
-	}
-}
-*/
-/**
-This unoptimized version of the conversion function avoid an undetermined bug with VC++ SP6. 
-The bug occurs in release mode only, when the image height is equal to 537 
-(try e.g. a size of 432x537 to reproduce the bug with the optimized function).
-*/
-void DLL_CALLCONV
-FreeImage_ConvertLine24To32(BYTE *target, BYTE *source, int width_in_pixels) {
-	for (int cols = 0; cols < width_in_pixels; cols++) {
-		target[FI_RGBA_RED]   = source[FI_RGBA_RED];
-		target[FI_RGBA_GREEN] = source[FI_RGBA_GREEN];
-		target[FI_RGBA_BLUE]  = source[FI_RGBA_BLUE];
-		target[FI_RGBA_ALPHA] = 0xFF;
-		target += 4;
-		source += 3;
+	// SIMD, see ConversionSIMD.h
+	if (width_in_pixels > 0) {
+		FISimd_Convert24To32(target, source, (size_t)width_in_pixels);
 	}
 }
 
@@ -301,9 +274,9 @@ FreeImage_ConvertTo32Bits(FIBITMAP *dib) {
 			const FIRGB16 *src_pixel = (FIRGB16*)src_bits;
 			RGBQUAD *dst_pixel = (RGBQUAD*)dst_bits;
 			for(int cols = 0; cols < width; cols++) {
-				dst_pixel[cols].rgbRed		= (BYTE)(src_pixel[cols].red   >> 8);
-				dst_pixel[cols].rgbGreen	= (BYTE)(src_pixel[cols].green >> 8);
-				dst_pixel[cols].rgbBlue		= (BYTE)(src_pixel[cols].blue  >> 8);
+				dst_pixel[cols].rgbRed		= FISimd_Round16To8(src_pixel[cols].red);
+				dst_pixel[cols].rgbGreen	= FISimd_Round16To8(src_pixel[cols].green);
+				dst_pixel[cols].rgbBlue		= FISimd_Round16To8(src_pixel[cols].blue);
 				dst_pixel[cols].rgbReserved = (BYTE)0xFF;
 			}
 			src_bits += src_pitch;
@@ -329,10 +302,10 @@ FreeImage_ConvertTo32Bits(FIBITMAP *dib) {
 			const FIRGBA16 *src_pixel = (FIRGBA16*)src_bits;
 			RGBQUAD *dst_pixel = (RGBQUAD*)dst_bits;
 			for(int cols = 0; cols < width; cols++) {
-				dst_pixel[cols].rgbRed		= (BYTE)(src_pixel[cols].red   >> 8);
-				dst_pixel[cols].rgbGreen	= (BYTE)(src_pixel[cols].green >> 8);
-				dst_pixel[cols].rgbBlue		= (BYTE)(src_pixel[cols].blue  >> 8);
-				dst_pixel[cols].rgbReserved = (BYTE)(src_pixel[cols].alpha >> 8);
+				dst_pixel[cols].rgbRed		= FISimd_Round16To8(src_pixel[cols].red);
+				dst_pixel[cols].rgbGreen	= FISimd_Round16To8(src_pixel[cols].green);
+				dst_pixel[cols].rgbBlue		= FISimd_Round16To8(src_pixel[cols].blue);
+				dst_pixel[cols].rgbReserved = FISimd_Round16To8(src_pixel[cols].alpha);
 			}
 			src_bits += src_pitch;
 			dst_bits += dst_pitch;

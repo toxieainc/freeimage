@@ -26,6 +26,7 @@
 #include "FreeImage.h"
 #include "Utilities.h"
 #include "Quantizers.h"
+#include "ConversionSIMD.h"
 
 // ----------------------------------------------------------
 
@@ -72,14 +73,17 @@ BOOL SwapRedBlue32(FIBITMAP* dib) {
 		return FALSE;
 	}
 		
+	const unsigned width = FreeImage_GetWidth(dib);
 	const unsigned height = FreeImage_GetHeight(dib);
 	const unsigned pitch = FreeImage_GetPitch(dib);
-	const unsigned lineSize = FreeImage_GetLine(dib);
 	
+	// SIMD, see ConversionSIMD.h
 	BYTE* line = FreeImage_GetBits(dib);
 	for(unsigned y = 0; y < height; ++y, line += pitch) {
-		for(BYTE* pixel = line; pixel < line + lineSize ; pixel += bytesperpixel) {
-			INPLACESWAP(pixel[0], pixel[2]);
+		if(bytesperpixel == 3) {
+			FISimd_SwapRedBlue24(line, width);
+		} else {
+			FISimd_SwapRedBlue32(line, width);
 		}
 	}
 	

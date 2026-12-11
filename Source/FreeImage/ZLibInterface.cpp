@@ -22,7 +22,15 @@
 #include "../ZLib/zlib.h"
 #include "FreeImage.h"
 #include "Utilities.h"
-#include "../ZLib/zutil.h"	/* must be the last header because of error C3163 in VS2008 (_vsnprintf defined in stdio.h) */
+
+// gzip header OS code (as zlib's internal zutil.h defines it)
+#if defined(_WIN32) && !defined(__CYGWIN__)
+#define OS_CODE 10
+#elif defined(__APPLE__)
+#define OS_CODE 19
+#else
+#define OS_CODE 3 // Unix
+#endif
 
 /**
 Compresses a source buffer into a target buffer, using the ZLib library. 

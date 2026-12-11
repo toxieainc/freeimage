@@ -316,6 +316,12 @@
     <ClInclude Include="..\Plugin.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\FreeImage\ConversionSIMD.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\SSE2NEON\sse2neon.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\FreeImage\PSDParser.h">
       <Filter>Header Files</Filter>
     </ClInclude>

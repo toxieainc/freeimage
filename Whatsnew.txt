@@ -6,16 +6,43 @@ What's New for FreeImage
 + : added
 
 Month day, 2023 - 3.19.0
-! FreeImage now uses ZLib 1.4
+! FreeImage now uses zlib-ng 2.3.3 instead of ZLib (zlib compatible API, SIMD code for x86/x64 (SSE2 ... AVX-512, selected at runtime) and 64-bit Arm): faster PNG/TIFF loading and much faster saving, saved files are compressed differently (identical pixels)
+! zlib-ng build configuration: Source/ZLib/zbuild_freeimage.h (instead of its CMake/configure checks), force-included into the zlib-ng sources by all build systems, which also set the per-file instruction set flags of its x86 SIMD code
 ! FreeImage now uses LibPNG 1.6.59
 ! FreeImage now uses LibTIFF 4.7.2
 ! FreeImage now uses LibWebP 1.6.0 (fixes CVE-2023-4863)
 ! FreeImage now uses LibRaw 0.22.3
-! FreeImage now uses LibJPEG 10
+! FreeImage now uses libjpeg-turbo 3.2.1 instead of LibJPEG (libjpeg v8 API emulation, SIMD code for x86/x64 (needs NASM, see below) and 64-bit Arm)
+! VS projects and CMake build the libjpeg-turbo SIMD code when NASM is found (ASM_NASM environment variable, PATH (CMake) or the default install folder (VS)), the makefiles build its plain C code
 ! FreeImage now uses OpenJPEG 2.5.4
 ! FreeImage now uses OpenEXR 3.3.16 with Imath 3.2.3, OpenEXRCore and libdeflate 1.25 (C++17 is required to build OpenEXR)
 ! VS 2017 project files now use the v141_xp toolset (Windows XP compatible) for all configurations
 ! CMake and GNU makefiles now build with C++17 and link with pthreads on non-Windows platforms
+! SwapRedBlue32, FreeImage_ConvertLine24To32, FreeImage_ConvertLine32To24, FreeImage_ConvertLine16To24_555/565 and FreeImage_ConvertLine16To32_555/565 now use SIMD (SSE2/SSSE3 on x86/x64, NEON on ARM via sse2neon), ported from Visual Pinball X
+! FreeImage_ConvertLine16To24_555/565 and FreeImage_ConvertLine16To32_555/565 now round when expanding the 5/6-bit channels to 8 bits (instead of truncating)
+! CMake and the makefiles now build x86 targets with -mssse3 (MSVC builds check for SSSE3 at runtime instead, WebAssembly builds use the plain C code)
+* CMake: the C-only flag -Wno-implicit-function-declaration is no longer passed to the C++ compiler, and no compiler options or definitions to NASM
+! CMake: the target CPU of the SIMD code (libjpeg-turbo, zlib-ng, -mssse3) is detected from the compiler's predefined macros (not CMAKE_SYSTEM_PROCESSOR, which is the host CPU in cross builds without a toolchain file); the libjpeg-turbo NASM code is not used with the Xcode generator (no NASM support there)
++ added sse2neon (MIT license) in Source/SSE2NEON
+! CMake: MSVC ARM64 builds compile the pixel conversion files with /Zc:preprocessor, as needed by sse2neon (without it, these use the plain C code)
+! CMake: libwebp's SSE4.1 and AVX2 code (selected at runtime) is now also built with GCC/Clang on x86/x64 (per-file -msse4.1/-mavx2), as MSVC builds always did
+* LibPNG: the Arm NEON row filter code is not bundled, so it is now disabled in pnglibconf.h for all build systems (fixes linking the makefile builds on Arm)
+! JPEG plugin: 24-bit images are decoded and encoded directly in FreeImage's BGR pixel order (no extra swap pass)
+! JPEG plugin: ICC profiles are read and written by libjpeg-turbo (fixes writing profiles whose size is a multiple of 65519 bytes)
+! WebP plugin: lossless saving keeps the RGB values of fully transparent pixels (libwebp 'exact' mode), so it is really lossless
+! WebP plugin: lossy saving uses libwebp's sharp RGB->YUV conversion (less color bleeding at sharp color edges, slower)
+! WebP plugin: images are decoded straight into the bitmap, and saved without flipping the caller's bitmap twice (also thread-safe now)
+* WebP plugin: fixed the decoded color order for builds with FREEIMAGE_COLORORDER_RGB
+! 16-bit to 8-bit channel conversions (FreeImage_ConvertTo8Bits/24Bits/32Bits of FIT_UINT16, FIT_RGB16, FIT_RGBA16) now round to nearest (v / 257) instead of truncating (v >> 8)
+! FreeImage_Rescale/FreeImage_RescaleRect/FreeImage_MakeThumbnail: all non palletized formats (except 16-bit 555/565) now use one generic resampler that filters in single precision (instead of double) with SIMD (SSE2 on x86/x64, NEON on ARM) and a row-wise vertical pass: 2-3x faster, results differ by at most 1-2 for 8/16-bit samples
+! FreeImage_Rescale: the remaining palletized, 1-/4-bit and 555/565 code paths also filter in single precision
+* FreeImage_RescaleRect: fixed wrong results and heap corruption with sub-rectangles of FIT_UINT16, FIT_RGB16, FIT_RGBA16, FIT_RGB16F, FIT_RGBA16F, FIT_FLOAT, FIT_RGBF and FIT_RGBAF images
+* FreeImage_Rescale: running out of memory while filtering now returns NULL instead of crashing
++ FreeImage_RescaleRect: added flag FI_RESCALE_PREMULTIPLY_ALPHA, filtering RGBA images (32-bit, FIT_RGBA16, FIT_RGBAF, FIT_RGBA16F) with alpha weighted colors (like premultiplied alpha), so the colors of (nearly) transparent pixels no longer bleed into the visible ones; fully transparent areas keep their averaged colors (straight alpha in and out; 32-bit images use a 16-bit intermediate image)
+* FreeImage_RescaleRect: fixed the source offset of 16-bit 565 images
+* FreeImage_Rescale: fixed a crash with 4-bit images with a linear greyscale palette, and too bright results for 1-bit images with a greyscale palette other than black/white when upscaling vertically
+* WebP plugin: fixed a heap corruption when saving an unsupported image type
+* FreeImage_Aligned_Free (internal) now accepts NULL on all platforms
 ! FreeImage now uses LibJXR 1.2 (fixed FreeImage version)
 ! FreeImage no longer support a 32-bit DLL or Lib version
 - [Herve Drolon] removed VS 2013 project files : this IDE is no longer supported because of its outdated C++ compiler
